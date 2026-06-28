@@ -6,7 +6,7 @@ def fetch_data() -> str:
         try:
             url = 'https://quotes.toscrape.com/'
             headers = {
-                'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+                'User-Agent': 'QuotesScraper/0.1.0'
             }
             response = client.get(url, headers=headers)
             # ステータスコードがエラー（4xx, 5xx）だった場合に自動で例外が走る
