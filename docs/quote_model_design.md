@@ -33,7 +33,7 @@
 
 ---
 
-## QuoteRepository (src/database/repository.py)
+## QuoteRepository (src/database/quote_repository.py)
 役割：データ永続化（SQLiteとの仲介）
 責務：
 * `quotes` テーブルなどの作成および管理
