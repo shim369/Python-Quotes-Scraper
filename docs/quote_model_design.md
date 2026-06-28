@@ -45,7 +45,7 @@
 
 ---
 
-## QuoteApp (src/quote_app/app.py)
+## QuoteApp (src/quotes_app/app.py)
 役割：アプリケーション全体の中央制御（DI・責務分離）
 責務：
 * 各種サービス（Service, Repository, Parser）のインスタンスを管理し、仲介する
