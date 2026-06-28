@@ -10,7 +10,7 @@
 
 ---
 
-## QuoteParser (src/parsers/quote.py)
+## QuoteParser (src/parsers/quote_parser.py)
 役割：HTML解析・モデル変換
 責務：
 * 渡されたHTML文字列（RAWデータ）をBeautifulSoupで解析する
