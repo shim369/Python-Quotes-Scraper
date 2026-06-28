@@ -1,6 +1,6 @@
 # クラス設計・モデル設計
 
-## Quote (src/models.py)
+## Quote (src/models/quote.py)
 役割：名言データ1件を表すエンティティ
 責務：
 * 名言のテキスト、作者、タグのリストを不変（Immutable）データとして保持する
@@ -10,7 +10,7 @@
 
 ---
 
-## QuoteParser (src/parser.py)
+## QuoteParser (src/parsers/quote.py)
 役割：HTML解析・モデル変換
 責務：
 * 渡されたHTML文字列（RAWデータ）をBeautifulSoupで解析する
@@ -21,7 +21,7 @@
 
 ---
 
-## QuoteService (src/services.py)
+## QuoteService (src/services/scraper_service.py)
 役割：ネットワーク通信および巡回制御
 責務：
 * `httpx` を用いて、対象サイトから安全にHTMLを取得する
@@ -33,7 +33,7 @@
 
 ---
 
-## QuoteRepository (src/repository.py)
+## QuoteRepository (src/database/repository.py)
 役割：データ永続化（SQLiteとの仲介）
 責務：
 * `quotes` テーブルなどの作成および管理
@@ -45,7 +45,7 @@
 
 ---
 
-## QuoteApp (src/app.py)
+## QuoteApp (src/quote_app/app.py)
 役割：アプリケーション全体の中央制御（DI・責務分離）
 責務：
 * 各種サービス（Service, Repository, Parser）のインスタンスを管理し、仲介する
@@ -53,7 +53,7 @@
 
 ---
 
-## QuoteGui (src/gui.py)
+## QuoteGui (src/gui/main_window.py)
 役割：ユーザーインターフェース（画面描画）
 責務：
 * CustomTkinterを用いたモダンなウィンドウ、ボタン、テキストエリアの描画
