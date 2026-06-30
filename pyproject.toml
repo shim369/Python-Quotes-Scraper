@@ -5,6 +5,7 @@ description = "A scraper for quotes.toscrape.com with GUI and SQLite"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "beautifulsoup4>=4.15.0",
     "httpx>=0.28.1",
 ]
 
@@ -29,6 +30,11 @@ ignore = []
 [tool.mypy]
 python_version = "3.12"
 strict = true
+
+# 自作コード（src内のローカルインポート）のエラーを防ぐための魔法の設定
+mypy_path = "src"
+
+# サードパーティ製ライブラリ（bs4など）の型情報がない場合の警告だけを無視する
 ignore_missing_imports = true
 
 [build-system]

@@ -8,14 +8,13 @@ def main() -> None:
     setup_logger()
 
     service = ScraperService()
-    html = service.fetch_quotes()
     # 全ページのデータを1つのリストに集約
     parser = QuoteParser()
     html_pages = service.fetch_quotes()
     all_quotes: list[Quote] = []
-    for html in html_pages:
+    for page_html in html_pages:
         # パース結果（list[Quote]）を全体のリストに合流させる
-        all_quotes.extend(parser.parse(html))
+        all_quotes.extend(parser.parse(page_html))
 
     # 名言のテキスト(q.text)をキーにすることで、重複が自動的に上書きされて消えます
     unique_quotes = list({q.text: q for q in all_quotes}.values())

@@ -10,7 +10,7 @@ class ScraperService:
             try:
                 list_res: list[str] = []
                 for page_num in range(1, 6):
-                    url = f'https://quotes.toscrape.com/page/{page_num}'
+                    url = f'https://quotes.toscrape.com/page/{page_num}/'
                     headers = {
                         'User-Agent': 'QuotesScraper/0.1.0'
                     }
