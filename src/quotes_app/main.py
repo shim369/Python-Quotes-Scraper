@@ -1,3 +1,4 @@
+from quotes_app.database.quote_repository import SQLiteQuoteRepository
 from quotes_app.models.quote import Quote
 from quotes_app.parsers.quote_parser import QuoteParser
 from quotes_app.services.scraper_service import ScraperService
@@ -6,7 +7,8 @@ from quotes_app.utils.logger import setup_logger
 
 def main() -> None:
     setup_logger()
-
+    repository = SQLiteQuoteRepository()
+    repository.create_table()
     service = ScraperService()
     # 全ページのデータを1つのリストに集約
     parser = QuoteParser()
@@ -22,8 +24,11 @@ def main() -> None:
     print(f"総取得件数（重複除去前）: {len(all_quotes)}")
     print(f"総取得件数（重複除去後）: {len(unique_quotes)}")
 
-    for q in unique_quotes[:3]:
-        print(f"[{q.author}] {q.text[:30]}...")
+    for quote in unique_quotes:
+        repository.save(quote)
+
+    saved_quotes: list[Quote] = repository.find_all()
+    print(saved_quotes[:3])
 
 if __name__ == "__main__":
     main()
