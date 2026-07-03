@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "beautifulsoup4>=4.15.0",
+    "customtkinter>=6.0.0",
     "httpx>=0.28.1",
 ]
 
@@ -46,3 +47,7 @@ quotes-app = "quotes_app.main:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/quotes_app"]
+
+[[tool.mypy.overrides]]
+module = "customtkinter"
+ignore_missing_imports = true

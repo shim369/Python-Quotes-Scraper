@@ -1,0 +1,81 @@
+2026-07-04 00:21:44 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:21:45 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/1/ "HTTP/1.1 200 OK"
+2026-07-04 00:21:45 [INFO] quotes_app.services.scraper_service:21 - HTTP Status: 200
+2026-07-04 00:21:45 [INFO] quotes_app.services.scraper_service:22 - HTMLを取得しました
+2026-07-04 00:21:46 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/2/ "HTTP/1.1 200 OK"
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:21 - HTTP Status: 200
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:22 - HTMLを取得しました
+2026-07-04 00:21:46 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/3/ "HTTP/1.1 200 OK"
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:21 - HTTP Status: 200
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:22 - HTMLを取得しました
+2026-07-04 00:21:46 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/4/ "HTTP/1.1 200 OK"
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:21 - HTTP Status: 200
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:22 - HTMLを取得しました
+2026-07-04 00:21:46 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/5/ "HTTP/1.1 200 OK"
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:21 - HTTP Status: 200
+2026-07-04 00:21:46 [INFO] quotes_app.services.scraper_service:22 - HTMLを取得しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:21:46 [INFO] quotes_app.database.quote_repository:57 - 名言データを保存しました
+2026-07-04 00:43:07 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:44:36 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:48:25 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:50:59 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:54:47 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:56:00 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:57:09 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:57:39 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:58:18 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 00:58:53 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 01:00:32 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 01:02:35 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 01:03:29 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 01:04:49 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 01:06:28 [INFO] root:24 - ロガーを初期化しました.
