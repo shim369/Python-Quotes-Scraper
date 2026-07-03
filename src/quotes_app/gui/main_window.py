@@ -6,7 +6,7 @@ from quotes_app.services.scraper_service import ScraperService
 ctk.set_appearance_mode("System")
 ctk.set_default_color_theme("blue")
 
-class QuotesApp(ctk.CTk):
+class QuotesApp(ctk.CTk): # type: ignore[misc]
 
     def __init__(
         self,
