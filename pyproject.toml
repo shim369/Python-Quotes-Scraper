@@ -21,7 +21,7 @@ dev = [
 # 対象とするPythonのバージョン
 target-version = "py312"
 # 1行の最大文字数
-line-length = 88
+line-length = 120
 
 [tool.ruff.lint]
 # E (Error), F (Pyflakes), I (Isort), B (Bugbear), A (Builtins) を有効化
