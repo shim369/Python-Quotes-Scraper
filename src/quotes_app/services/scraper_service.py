@@ -2,6 +2,7 @@ import httpx
 
 from quotes_app.database.quote_repository import QuoteRepository
 from quotes_app.parsers.quote_parser import BaseQuoteParser
+from quotes_app.utils.decorators import action_logger, time_logger
 from quotes_app.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -19,6 +20,8 @@ class ScraperService:
         self.parser = parser
         self.repository = repository
 
+    @action_logger
+    @time_logger
     def run_pipeline(self) -> None:
         """通信 -> 解析 -> 保存 の一連のパイプラインを実行する責務"""
         try:
