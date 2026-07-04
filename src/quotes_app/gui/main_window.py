@@ -3,6 +3,9 @@ import customtkinter as ctk
 from quotes_app.database.quote_repository import SQLiteQuoteRepository
 from quotes_app.parsers.quote_parser import QuoteParser
 from quotes_app.services.scraper_service import ScraperService
+from quotes_app.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 ctk.set_appearance_mode("Light")
 
@@ -153,45 +156,35 @@ class QuotesApp(ctk.CTk):  # type: ignore[misc]
             self.content_label.configure(text=self._all_list_text)
 
     def _on_scrape_clicked(self) -> None:
-        """ボタン押下でスクレイピング・パース・DB保存・画面更新を連動実行する"""
-        # 開始時に前回のステータスをクリアし、ボタンを取得中にする
-        self.status_label.configure(text="")
-        self.scrape_button.configure(state="disabled", text="取得中...")
-        self.update()
+        """「データ取得」ボタンがクリックされた時の処理"""
+        # ボタンを無効化して連打を防ぐ
+        self.scrape_button.configure(state="disabled")
+        self.status_label.configure(
+            text="データを取得中...", text_color="#d97706"
+        )
+        self.update_idletasks()
 
         try:
-            html_pages = self.scraper_service.fetch_quotes()
+            # 一括パイプラインを実行で、通信から解析、DB保存まで自動で行われる
+            self.scraper_service.run_pipeline()
 
-            for html_text in html_pages:
-                quotes = self.parser.parse(html_text)
-                for quote in quotes:
-                    self.repository.save(quote)
-
-            # 右側の表示を「全件一覧」に戻して最新データに更新
-            self.view_switch.set("全件一覧")
+            # 保存された最新のデータをDBから再読込して画面のリストを更新する
             self._refresh_list_display()
 
-            # 左側のボタンの下に、シンプルかつ分かりやすく「取得完了」を出す
             self.status_label.configure(
-                text="✓ 最新データの取得完了",
-                text_color=("#2E7D32", "#81C784"),  # 成功を表すグリーン
+                text="データの取得と保存が完了しました！",
+                text_color="#16a34a",
             )
 
-        except RuntimeError as e:
-            # 致命的な通信エラーなどは、見落とさないように右側に大きく出します
-            error_text = (
-                f"⚠️ データの取得中にエラーが発生しました。\n\n"
-                f"【原因】: {e}\n\n"
-                f"ログファイルを確認するか、時間をおいて再度お試しください。"
-            )
-            self.content_label.configure(text=error_text)
+        except Exception as e:
+            logger.error("スクレイピング中にエラーが発生しました: %s", e)
             self.status_label.configure(
-                text="✕ 取得失敗",
-                text_color=("#C62828", "#E57373"),  # エラーを表すレッド
+                text=f"エラー: {e}", text_color="#dc2626"
             )
 
         finally:
-            self.scrape_button.configure(state="normal", text="最新データを取得")
+            # ボタンを再有効化
+            self.scrape_button.configure(state="normal")
 
     def _on_view_changed(self, value: str) -> None:
         """左のセグメントボタンが切り替わった時の処理"""

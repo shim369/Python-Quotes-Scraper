@@ -561,3 +561,280 @@
 2026-07-04 12:43:24 [INFO] quotes_app.main:14 - アプリケーションを起動しています...
 2026-07-04 12:43:24 [INFO] quotes_app.main:22 - メインウィンドウのループを開始します。
 2026-07-04 12:43:26 [INFO] quotes_app.main:25 - アプリケーションが正常に終了しました。
+2026-07-04 13:01:56 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:01:56 [INFO] quotes_app.main:14 - アプリケーションを起動しています...
+2026-07-04 13:01:56 [CRITICAL] quotes_app.main:29 - アプリケーションの起動または実行中に致命的なエラーが発生しました。
+Traceback (most recent call last):
+  File "/Users/shim/Desktop/pj/python/Python-Quotes-Scraper/src/quotes_app/main.py", line 18, in main
+    service = ScraperService()
+              ^^^^^^^^^^^^^^^^
+TypeError: ScraperService.__init__() missing 2 required positional arguments: 'parser' and 'repository'
+2026-07-04 13:02:57 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:02:57 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 13:02:58 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 13:05:32 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:05:32 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 13:05:32 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 13:05:34 [INFO] quotes_app.services.scraper_service:29 - ページ 1 の取得を開始します: https://quotes.toscrape.com/page/1/
+2026-07-04 13:05:35 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/1/ "HTTP/1.1 200 OK"
+2026-07-04 13:05:35 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:05:35 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:35 [INFO] quotes_app.services.scraper_service:45 - ページ 1 の解析・保存が完了しました
+2026-07-04 13:05:35 [INFO] quotes_app.services.scraper_service:29 - ページ 2 の取得を開始します: https://quotes.toscrape.com/page/2/
+2026-07-04 13:05:36 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/2/ "HTTP/1.1 200 OK"
+2026-07-04 13:05:36 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:05:36 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:36 [INFO] quotes_app.services.scraper_service:45 - ページ 2 の解析・保存が完了しました
+2026-07-04 13:05:36 [INFO] quotes_app.services.scraper_service:29 - ページ 3 の取得を開始します: https://quotes.toscrape.com/page/3/
+2026-07-04 13:05:37 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/3/ "HTTP/1.1 200 OK"
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:45 - ページ 3 の解析・保存が完了しました
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:29 - ページ 4 の取得を開始します: https://quotes.toscrape.com/page/4/
+2026-07-04 13:05:37 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/4/ "HTTP/1.1 200 OK"
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:45 - ページ 4 の解析・保存が完了しました
+2026-07-04 13:05:37 [INFO] quotes_app.services.scraper_service:29 - ページ 5 の取得を開始します: https://quotes.toscrape.com/page/5/
+2026-07-04 13:05:38 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/5/ "HTTP/1.1 200 OK"
+2026-07-04 13:05:38 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:05:38 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:05:38 [INFO] quotes_app.services.scraper_service:45 - ページ 5 の解析・保存が完了しました
+2026-07-04 13:05:38 [ERROR] quotes_app.gui.main_window:181 - スクレイピング中にエラーが発生しました: '_tkinter.tkapp' object has no attribute '_load_quotes_from_db'
+2026-07-04 13:05:48 [INFO] quotes_app.main:34 - アプリケーションが正常に終了しました。
+2026-07-04 13:08:21 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:08:21 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 13:08:22 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 13:08:25 [INFO] quotes_app.services.scraper_service:29 - ページ 1 の取得を開始します: https://quotes.toscrape.com/page/1/
+2026-07-04 13:08:25 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/1/ "HTTP/1.1 200 OK"
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:45 - ページ 1 の解析・保存が完了しました
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:29 - ページ 2 の取得を開始します: https://quotes.toscrape.com/page/2/
+2026-07-04 13:08:26 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/2/ "HTTP/1.1 200 OK"
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:45 - ページ 2 の解析・保存が完了しました
+2026-07-04 13:08:26 [INFO] quotes_app.services.scraper_service:29 - ページ 3 の取得を開始します: https://quotes.toscrape.com/page/3/
+2026-07-04 13:08:27 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/3/ "HTTP/1.1 200 OK"
+2026-07-04 13:08:27 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:08:27 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:27 [INFO] quotes_app.services.scraper_service:45 - ページ 3 の解析・保存が完了しました
+2026-07-04 13:08:27 [INFO] quotes_app.services.scraper_service:29 - ページ 4 の取得を開始します: https://quotes.toscrape.com/page/4/
+2026-07-04 13:08:28 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/4/ "HTTP/1.1 200 OK"
+2026-07-04 13:08:28 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:08:28 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:28 [INFO] quotes_app.services.scraper_service:45 - ページ 4 の解析・保存が完了しました
+2026-07-04 13:08:28 [INFO] quotes_app.services.scraper_service:29 - ページ 5 の取得を開始します: https://quotes.toscrape.com/page/5/
+2026-07-04 13:08:29 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/5/ "HTTP/1.1 200 OK"
+2026-07-04 13:08:29 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:08:29 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.database.quote_repository:55 - 名言データを保存しました
+2026-07-04 13:08:29 [INFO] quotes_app.services.scraper_service:45 - ページ 5 の解析・保存が完了しました
+2026-07-04 13:09:02 [INFO] quotes_app.main:34 - アプリケーションが正常に終了しました。
+2026-07-04 13:11:24 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:11:24 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 13:11:25 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 13:11:28 [INFO] quotes_app.services.scraper_service:29 - ページ 1 の取得を開始します: https://quotes.toscrape.com/page/1/
+2026-07-04 13:11:29 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/1/ "HTTP/1.1 200 OK"
+2026-07-04 13:11:29 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:11:29 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Jane Austen
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: André Gide
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Thomas A. Edison
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Eleanor Roosevelt
+2026-07-04 13:11:29 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Steve Martin
+2026-07-04 13:11:29 [INFO] quotes_app.services.scraper_service:45 - ページ 1 の解析・保存が完了しました
+2026-07-04 13:11:29 [INFO] quotes_app.services.scraper_service:29 - ページ 2 の取得を開始します: https://quotes.toscrape.com/page/2/
+2026-07-04 13:11:29 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/2/ "HTTP/1.1 200 OK"
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Bob Marley
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Dr. Seuss
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Douglas Adams
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Elie Wiesel
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Friedrich Nietzsche
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Mark Twain
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Allen Saunders
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:45 - ページ 2 の解析・保存が完了しました
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:29 - ページ 3 の取得を開始します: https://quotes.toscrape.com/page/3/
+2026-07-04 13:11:30 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/3/ "HTTP/1.1 200 OK"
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Pablo Neruda
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Ralph Waldo Emerson
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Mother Teresa
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Garrison Keillor
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Jim Henson
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Dr. Seuss
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:30 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Bob Marley
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:45 - ページ 3 の解析・保存が完了しました
+2026-07-04 13:11:30 [INFO] quotes_app.services.scraper_service:29 - ページ 4 の取得を開始します: https://quotes.toscrape.com/page/4/
+2026-07-04 13:11:31 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/4/ "HTTP/1.1 200 OK"
+2026-07-04 13:11:31 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:11:31 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Dr. Seuss
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Bob Marley
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Mother Teresa
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Charles M. Schulz
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: William Nicholson
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Jorge Luis Borges
+2026-07-04 13:11:31 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: George Eliot
+2026-07-04 13:11:31 [INFO] quotes_app.services.scraper_service:45 - ページ 4 の解析・保存が完了しました
+2026-07-04 13:11:31 [INFO] quotes_app.services.scraper_service:29 - ページ 5 の取得を開始します: https://quotes.toscrape.com/page/5/
+2026-07-04 13:11:32 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/5/ "HTTP/1.1 200 OK"
+2026-07-04 13:11:32 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:11:32 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: George R.R. Martin
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: C.S. Lewis
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Albert Einstein
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Marilyn Monroe
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: Martin Luther King Jr.
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: J.K. Rowling
+2026-07-04 13:11:32 [INFO] quotes_app.database.quote_repository:61 - 新しい名言データを保存しました: James Baldwin
+2026-07-04 13:11:32 [INFO] quotes_app.services.scraper_service:45 - ページ 5 の解析・保存が完了しました
+2026-07-04 13:14:14 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 13:14:14 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 13:14:14 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 13:14:16 [INFO] quotes_app.services.scraper_service:29 - ページ 1 の取得を開始します: https://quotes.toscrape.com/page/1/
+2026-07-04 13:14:17 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/1/ "HTTP/1.1 200 OK"
+2026-07-04 13:14:17 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:14:17 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:14:17 [INFO] quotes_app.services.scraper_service:45 - ページ 1 の解析・保存が完了しました
+2026-07-04 13:14:17 [INFO] quotes_app.services.scraper_service:29 - ページ 2 の取得を開始します: https://quotes.toscrape.com/page/2/
+2026-07-04 13:14:18 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/2/ "HTTP/1.1 200 OK"
+2026-07-04 13:14:18 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:14:18 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:14:18 [INFO] quotes_app.services.scraper_service:45 - ページ 2 の解析・保存が完了しました
+2026-07-04 13:14:18 [INFO] quotes_app.services.scraper_service:29 - ページ 3 の取得を開始します: https://quotes.toscrape.com/page/3/
+2026-07-04 13:14:18 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/3/ "HTTP/1.1 200 OK"
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:45 - ページ 3 の解析・保存が完了しました
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:29 - ページ 4 の取得を開始します: https://quotes.toscrape.com/page/4/
+2026-07-04 13:14:19 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/4/ "HTTP/1.1 200 OK"
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:45 - ページ 4 の解析・保存が完了しました
+2026-07-04 13:14:19 [INFO] quotes_app.services.scraper_service:29 - ページ 5 の取得を開始します: https://quotes.toscrape.com/page/5/
+2026-07-04 13:14:20 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/page/5/ "HTTP/1.1 200 OK"
+2026-07-04 13:14:20 [INFO] quotes_app.services.scraper_service:35 - HTTP Status: 200
+2026-07-04 13:14:20 [INFO] quotes_app.services.scraper_service:36 - HTMLを取得しました
+2026-07-04 13:14:20 [INFO] quotes_app.services.scraper_service:45 - ページ 5 の解析・保存が完了しました
+2026-07-04 13:14:30 [INFO] quotes_app.main:34 - アプリケーションが正常に終了しました。

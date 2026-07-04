@@ -1,9 +1,19 @@
+from typing import Protocol
+
 from bs4 import BeautifulSoup
 
 from quotes_app.models.quote import Quote
 
 
+class BaseQuoteParser(Protocol):
+    """パーサーのインターフェース（DI用）"""
+
+    def parse(self, html_text: str) -> list[Quote]:
+        ...
+
+
 class QuoteParser:
+    """実際のBeautifulSoupを使った解析クラス"""
 
     def parse(self, html_text: str) -> list[Quote]:
         soup = BeautifulSoup(html_text, "html.parser")

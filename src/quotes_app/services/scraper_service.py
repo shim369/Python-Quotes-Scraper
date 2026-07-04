@@ -1,18 +1,30 @@
 import httpx
 
+from quotes_app.database.quote_repository import QuoteRepository
+from quotes_app.parsers.quote_parser import BaseQuoteParser
 from quotes_app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
 class ScraperService:
-    def fetch_quotes(self) -> list[str]:
-        list_res: list[str] = []
+
+    def __init__(
+        self, parser: BaseQuoteParser, repository: QuoteRepository
+    ) -> None:
+        """依存性を外部から注入する（DI）
+
+        特定のパーサーやDBに依存せず、インターフェースを介して操作する
+        """
+        self.parser = parser
+        self.repository = repository
+
+    def run_pipeline(self) -> None:
+        """通信 -> 解析 -> 保存 の一連のパイプラインを実行する責務"""
         try:
             for page_num in range(1, 6):
-                url = f'https://quotes.toscrape.com/page/{page_num}/'
-                headers = {
-                    'User-Agent': 'QuotesScraper/0.1.0'
-                }
+                url = f"https://quotes.toscrape.com/page/{page_num}/"
+                headers = {"User-Agent": "QuotesScraper/0.1.0"}
 
                 logger.info(f"ページ {page_num} の取得を開始します: {url}")
                 response = httpx.get(url, headers=headers)
@@ -20,31 +32,36 @@ class ScraperService:
                 # ステータスコードがエラー（4xx, 5xx）だった場合に自動で例外が走る
                 response.raise_for_status()
 
-                list_res.append(response.text)
                 logger.info("HTTP Status: %s", response.status_code)
                 logger.info("HTMLを取得しました")
 
-            return list_res
+                # 注入されたパーサーでHTMLをパースしてQuoteオブジェクトのリストにする
+                quotes = self.parser.parse(response.text)
+
+                # 注入されたリポジトリを使ってデータベースへ保存する
+                for quote in quotes:
+                    self.repository.save(quote)
+
+                logger.info(
+                    "ページ %d の解析・保存が完了しました", page_num
+                )
 
         except httpx.TimeoutException as e:
-            # タイムアウト（応答なし）時の処理
-            logger.error(f"通信がタイムアウトしました(10秒): {e}")
+            logger.error("通信がタイムアウトしました(10秒): %s", e)
             raise RuntimeError(
                 "接続がタイムアウトしました。ネットワークを確認してください。"
             ) from e
 
         except httpx.HTTPStatusError as e:
-            # 404 Not Found や 500 Internal Server Error など
             logger.error(
-                f"サーバーエラーが発生しました(Status: {e.response.status_code}): {e}"
+                "サーバーエラーが発生しました(Status: %d): %s",
+                e.response.status_code,
+                e,
             )
             raise RuntimeError(
                 f"サイトへのアクセスを拒否されました (Status: {e.response.status_code})"
             ) from e
 
         except httpx.HTTPError as e:
-            # その他の一般的なHTTPエラー（リクエストエラーなど）
-            logger.error(f"HTTP通信中にエラーが発生しました: {e}")
-            raise RuntimeError(
-                f"名言データの取得に失敗しました: {e}"
-            ) from e
+            logger.error("HTTP通信中にエラーが発生しました: %s", e)
+            raise RuntimeError(f"名言データの取得に失敗しました: {e}") from e
