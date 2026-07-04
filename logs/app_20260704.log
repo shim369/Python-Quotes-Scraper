@@ -842,3 +842,7 @@ TypeError: ScraperService.__init__() missing 2 required positional arguments: 'p
 2026-07-04 13:19:57 [INFO] quotes_app.utils.decorators:31 - ★ [heavy_processing] の処理を開始します
 2026-07-04 13:19:57 [INFO] quotes_app.utils.decorators:20 - [heavy_processing] 実行時間: 0.505087 秒
 2026-07-04 13:19:57 [INFO] quotes_app.utils.decorators:35 - ☆ [heavy_processing] の処理が終了しました
+2026-07-04 16:49:19 [INFO] root:24 - ロガーを初期化しました.
+2026-07-04 16:49:19 [INFO] quotes_app.main:16 - アプリケーションを起動しています...
+2026-07-04 16:49:19 [INFO] quotes_app.main:31 - メインウィンドウのループを開始します。
+2026-07-04 16:49:49 [INFO] quotes_app.main:34 - アプリケーションが正常に終了しました。
