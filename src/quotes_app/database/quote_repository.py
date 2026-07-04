@@ -5,77 +5,67 @@ from quotes_app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
+
 class QuoteRepository:
+
     def save(self, quote: Quote) -> None:
         raise NotImplementedError
 
     def find_all(self) -> list[Quote]:
         raise NotImplementedError
 
+
 class SQLiteQuoteRepository(QuoteRepository):
 
-    def __init__(self, db_name: str = "quote.db", conn: sqlite3.Connection | None = None) -> None:  # noqa: E501
+    def __init__(
+        self,
+        db_name: str = "quote.db",
+        conn: sqlite3.Connection | None = None,
+    ) -> None:
         self.db_name = db_name
-        # もし外から conn（接続）が渡されてきたらそれを使い、なければ None
-        self._shared_conn = conn
-
-    def _get_connection(self) -> sqlite3.Connection:
-        # 共有された接続があればそれを返し、なければ毎回新しく開く
-        if self._shared_conn:
-            return self._shared_conn
-        return sqlite3.connect(self.db_name)
+        # ✨ 外から接続が渡されればそれを使い、なければ新しく開いて保持する
+        self.conn = conn if conn is not None else sqlite3.connect(self.db_name)
+        # 初期化時に自動でテーブルを作成する
+        self.create_table()
 
     def create_table(self) -> None:
-        conn = self._get_connection()
-        cur = conn.cursor()
-        sql_query = '''
+        cur = self.conn.cursor()
+        sql_query = """
         CREATE TABLE IF NOT EXISTS quotes (
             text TEXT NOT NULL,
             author TEXT NOT NULL,
             tags TEXT NOT NULL
         )
-        '''
+        """
         cur.execute(sql_query)
-        conn.commit()
+        self.conn.commit()
         cur.close()
-        if not self._shared_conn:
-            conn.close()
 
     def save(self, quote: Quote) -> None:
         try:
-            conn = self._get_connection()
-            cur = conn.cursor()
-            sql = 'INSERT INTO quotes(text, author, tags) VALUES (?, ?, ?)'
+            # ✨ self.conn をそのまま使うだけ（close判定も不要）
+            cur = self.conn.cursor()
+            sql = "INSERT INTO quotes(text, author, tags) VALUES (?, ?, ?)"
             tags_str = ",".join(quote.tags)
-            values = (
-                quote.text,
-                quote.author,
-                tags_str
-            )
+            values = (quote.text, quote.author, tags_str)
             cur.execute(sql, values)
-            conn.commit()
+            self.conn.commit()
             logger.info("名言データを保存しました")
             cur.close()
-            # もし共有接続（テスト環境）なら閉じず、通常（本番環境）なら閉じる
-            if not self._shared_conn:
-                conn.close()
         except sqlite3.Error as e:
             logger.error("データベースエラーが発生しました: %s", e)
 
     def find_all(self) -> list[Quote]:
-        quotes: list[Quote] = []
         try:
-            conn = self._get_connection()
-            cur = conn.cursor()
-            cur.execute("SELECT * FROM quotes")
+            cur = self.conn.cursor()
+            cur.execute("SELECT text, author, tags FROM quotes")
             rows = cur.fetchall()
             cur.close()
-            if not self._shared_conn:
-                conn.close()
-            quotes = []
+
+            quotes: list[Quote] = []
             for row in rows:
                 tags_raw = row[2]
-                tags_list = row[2].split(sep=',') if tags_raw else []
+                tags_list = tags_raw.split(sep=",") if tags_raw else []
                 quotes_data = Quote(text=row[0], author=row[1], tags=tags_list)
                 quotes.append(quotes_data)
             return quotes
