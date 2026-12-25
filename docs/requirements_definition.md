@@ -26,7 +26,7 @@
 
 ### 機能一覧
 #### スクレイピング・解析機能
-* https://quotes.toscrape.com/ の1〜5ページ目を順番に取得
+* https://quotes.toscrape.com/ の1〜5ページ目を、1秒ずつ間を空けて順番に取得
 * User-Agentの設定、10秒のタイムアウト
 * BeautifulSoupによる名言・作者・タグの抽出
 * 1ページ保存するたびに、進み具合を画面へ通知

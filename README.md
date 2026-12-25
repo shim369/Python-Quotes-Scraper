@@ -20,7 +20,7 @@ Search narrows the quotes as you type. Long quotes shrink to fit.
 
 ## Features
 
-- Collects five pages of quotes (50) with one click
+- Collects five pages of quotes (50) with one click, waiting a second between pages to go easy on the site
 - Searches quote text, authors and tags together
 - Saves quotes in SQLite and skips ones it already has
 - Fetches on a separate thread, so the animation keeps moving
