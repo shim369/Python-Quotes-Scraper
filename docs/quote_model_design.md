@@ -1,63 +1,84 @@
 # クラス設計・モデル設計
 
-## Quote (src/models/quote.py)
-役割：名言データ1件を表すエンティティ
-責務：
-* 名言のテキスト、作者、タグのリストを不変（Immutable）データとして保持する
-* 辞書型への変換ヘルパーメソッドを提供する
-使用技術：
-* dataclass (frozen=True)
+パスは `src/quotes_app/` からの相対パスです。
+
+## 全体の構成
+
+```mermaid
+flowchart LR
+    main["main.py"] --> app["QuotesApp"]
+    app --> stage["QuoteStage"]
+    app --> filter["filter_quotes"]
+    app --> service["ScraperService"]
+    app --> repo["SQLiteQuoteRepository"]
+    service --> parser["QuoteParser"]
+    service --> repo
+```
+
+`main.py` が部品を作り、`ScraperService` と `QuotesApp` に渡す（依存性注入）。
 
 ---
 
-## QuoteParser (src/parsers/quote_parser.py)
-役割：HTML解析・モデル変換
-責務：
-* 渡されたHTML文字列（RAWデータ）をBeautifulSoupで解析する
-* HTMLから名言、作者、タグのテキストを抽出する
-* 抽出したデータを `Quote` オブジェクトのリストに変換する
-使用技術：
-* BeautifulSoup4
+## Quote (models/quote.py)
+役割：名言1件を表すデータ
+* 本文・作者・タグを保持する dataclass（`frozen=True`）
+* `to_dict()` で辞書に変換する
 
 ---
 
-## QuoteService (src/services/scraper_service.py)
-役割：ネットワーク通信および巡回制御
-責務：
-* `httpx` を用いて、対象サイトから安全にHTMLを取得する
-* User-Agentを設定し、クローリング時のマナーに配慮する
-* ページネーション（Nextボタン）を検知し、複数ページを巡回する
-* 通信エラーやリクエスト失敗時の例外ハンドリングを行う
-使用技術：
-* httpx
+## QuoteParser (parsers/quote_parser.py)
+役割：HTMLの解析
+* HTML文字列をBeautifulSoupで解析し、`Quote` のリストに変換する
+* インターフェースは `BaseQuoteParser`（Protocol）
 
 ---
 
-## QuoteRepository (src/database/quote_repository.py)
-役割：データ永続化（SQLiteとの仲介）
-責務：
-* `quotes` テーブルなどの作成および管理
-* 取得した `Quote` データの重複を排除して保存する
-* 作者別、タグ別、お気に入り条件に応じたデータ取得（フィルタリング）
-* お気に入り状態の更新
-使用技術：
-* sqlite3
+## ScraperService (services/scraper_service.py)
+役割：取得・解析・保存の一連の処理
+* httpxで1〜5ページ目を順番に取得し、パーサーとリポジトリに渡す
+* 1ページ保存するたびに `on_page` を呼び、`PageProgress`（ページ番号・総ページ数・名言・新規件数）を渡す
+* 通信の失敗を、画面に表示できる英語の文を持つ `RuntimeError` に変換する
+* `action_logger` と `time_logger` で、開始・終了と処理時間をログに残す
 
 ---
 
-## QuoteApp (src/quotes_app/main.py)
-役割：アプリケーション全体の中央制御（DI・責務分離）
-責務：
-* 各種サービス（Service, Repository, Parser）のインスタンスを管理し、仲介する
-* GUIからのイベントを受け取り、ビジネスロジックを実行してUI側に結果を返す
+## filter_quotes (services/quote_filter.py)
+役割：キーワード検索
+* 本文・作者・タグのどれかにキーワードを含む名言だけを返す関数
+* 読み込み済みの一覧を絞り込むため、データベースには問い合わせない
 
 ---
 
-## QuoteGui (src/gui/main_window.py)
-役割：ユーザーインターフェース（画面描画）
-責務：
-* CustomTkinterを用いたモダンなウィンドウ、ボタン、テキストエリアの描画
-* ユーザーからの入力（検索ワードなど）の受け付け
-* リストボックス等への名言一覧表示およびエラー時のダイアログ表示
-使用技術：
-* CustomTkinter
+## SQLiteQuoteRepository (database/quote_repository.py)
+役割：SQLiteへの保存と読み出し
+* `quotes` テーブルを作成する
+* `save()` は重複を無視して保存し、新しく追加したかどうかを返す
+* `find_all()` は全件を返す
+* 取得用のスレッドと画面のスレッドの両方から使うため、ロックで同時アクセスを防ぐ
+* インターフェースは `QuoteRepository`（Protocol）
+
+---
+
+## QuotesApp (gui/main_window.py)
+役割：メインウィンドウと全体の流れ
+* キー操作、検索、取得の開始と終了を受け持つ
+* 取得は別スレッドで実行し、結果はキュー経由で受け取る。別スレッドから画面には触らない
+* 検索欄の内容を250ミリ秒ごとに確認し、変わっていれば絞り込む
+
+---
+
+## QuoteStage (gui/quote_stage.py)
+役割：名言の描画とアニメーション
+* 名言・検索欄・ボタン・位置バーをCanvasに描く
+* 次の配色を円形に広げ、言葉を1語ずつ表示する
+* クリックとマウスの動きを受け取る
+
+補助モジュール（どちらもTkに依存せず、単体でテストできる）：
+* `gui/text_layout.py`：単語の折り返しと、収まる最大の文字サイズの計算
+* `gui/theme.py`：配色と、色や動きの計算
+
+---
+
+## 共通処理 (utils/)
+* `logger.py`：コンソールと日ごとのファイルへのログ設定
+* `decorators.py`：処理の開始・終了と実行時間を記録するデコレータ
