@@ -1,6 +1,6 @@
 [project]
 name = "python-quotes-scraper"
-version = "2.0.0"
+version = "2.0.1"
 description = "A scraper for quotes.toscrape.com with GUI and SQLite"
 readme = "README.md"
 requires-python = ">=3.15"

@@ -54,7 +54,7 @@ class ScraperService:
                     time.sleep(PAGE_INTERVAL_SEC)
 
                 url = f"https://quotes.toscrape.com/page/{page_num}/"
-                headers = {"User-Agent": "QuotesScraper/2.0.0"}
+                headers = {"User-Agent": "QuotesScraper/2.0.1"}
 
                 logger.info(f"ページ {page_num} の取得を開始します: {url}")
                 response = httpx.get(url, headers=headers, timeout=TIMEOUT_SEC)
