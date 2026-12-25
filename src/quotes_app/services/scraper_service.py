@@ -1,11 +1,27 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+
 import httpx
 
 from quotes_app.database.quote_repository import QuoteRepository
+from quotes_app.models.quote import Quote
 from quotes_app.parsers.quote_parser import BaseQuoteParser
 from quotes_app.utils.decorators import action_logger, time_logger
 from quotes_app.utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+TOTAL_PAGES = 5
+
+
+@dataclass(frozen=True)
+class PageProgress:
+    """1ページ分の保存が終わったことを画面側に伝えるデータ"""
+
+    page: int
+    total_pages: int
+    quotes: list[Quote]
+    new_count: int
 
 
 class ScraperService:
@@ -22,10 +38,15 @@ class ScraperService:
 
     @action_logger
     @time_logger
-    def run_pipeline(self) -> None:
-        """通信 -> 解析 -> 保存 の一連のパイプラインを実行する責務"""
+    def run_pipeline(
+        self, on_page: Callable[[PageProgress], None] | None = None
+    ) -> None:
+        """通信 -> 解析 -> 保存 の一連のパイプラインを実行する責務
+
+        on_page を渡すと、1ページ保存するたびに進み具合を受け取れる
+        """
         try:
-            for page_num in range(1, 6):
+            for page_num in range(1, TOTAL_PAGES + 1):
                 url = f"https://quotes.toscrape.com/page/{page_num}/"
                 headers = {"User-Agent": "QuotesScraper/0.1.0"}
 
@@ -42,12 +63,13 @@ class ScraperService:
                 quotes = self.parser.parse(response.text)
 
                 # 注入されたリポジトリを使ってデータベースへ保存する
-                for quote in quotes:
-                    self.repository.save(quote)
+                new_count = sum(self.repository.save(quote) for quote in quotes)
 
                 logger.info(
                     "ページ %d の解析・保存が完了しました", page_num
                 )
+                if on_page is not None:
+                    on_page(PageProgress(page_num, TOTAL_PAGES, quotes, new_count))
 
         except httpx.TimeoutException as e:
             logger.error("通信がタイムアウトしました(10秒): %s", e)

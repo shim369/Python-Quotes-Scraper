@@ -4,8 +4,9 @@ import httpx
 import pytest
 
 from quotes_app.database.quote_repository import QuoteRepository
+from quotes_app.models.quote import Quote
 from quotes_app.parsers.quote_parser import BaseQuoteParser
-from quotes_app.services.scraper_service import ScraperService
+from quotes_app.services.scraper_service import PageProgress, ScraperService
 
 
 def test_scraper_service_run_pipeline_success(
@@ -27,7 +28,7 @@ def test_scraper_service_run_pipeline_success(
     mock_parser.parse.return_value = []  # 空のリストを返すように設定
 
     mock_repository = MagicMock(spec=QuoteRepository)
-    mock_repository.save.return_value = None
+    mock_repository.save.return_value = True
 
     # 3. 新しい仕様に合わせて、モックを注入（DI）してサービスを生成
     service = ScraperService(parser=mock_parser, repository=mock_repository)
@@ -38,3 +39,21 @@ def test_scraper_service_run_pipeline_success(
     # 5. 検証（アサーション）
     assert mock_get.call_count == 5  # 5ページ分通信したか
     assert mock_parser.parse.call_count == 5  # 5回パース処理が呼ばれたか
+
+
+def test_run_pipeline_reports_progress_per_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    """1ページごとに、新しく保存できた件数が通知されるかテスト"""
+    monkeypatch.setattr(httpx, "get", MagicMock())
+    quotes = [Quote("a", "A", []), Quote("b", "B", [])]
+    parser = MagicMock(spec=BaseQuoteParser)
+    parser.parse.return_value = quotes
+    repository = MagicMock(spec=QuoteRepository)
+    # 1ページ目の2件だけが新規で、残りは重複
+    repository.save.side_effect = [True, True] + [False] * 8
+
+    events: list[PageProgress] = []
+    ScraperService(parser, repository).run_pipeline(on_page=events.append)
+
+    assert [e.page for e in events] == [1, 2, 3, 4, 5]
+    assert [e.new_count for e in events] == [2, 0, 0, 0, 0]
+    assert events[0].quotes == quotes
