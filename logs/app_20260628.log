@@ -1,4 +1,0 @@
-2026-06-28 20:08:27 [INFO] root:24 - ロガーを初期化しました.
-2026-06-28 20:08:28 [INFO] httpx:1025 - HTTP Request: GET https://quotes.toscrape.com/ "HTTP/1.1 200 OK"
-2026-06-28 20:08:28 [INFO] quotes_app.services.scraper_service:18 - HTTP Status: 200
-2026-06-28 20:08:28 [INFO] quotes_app.services.scraper_service:19 - HTMLを取得しました
