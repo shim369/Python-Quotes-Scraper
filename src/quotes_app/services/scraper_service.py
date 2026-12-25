@@ -12,6 +12,7 @@ from quotes_app.utils.logger import get_logger
 logger = get_logger(__name__)
 
 TOTAL_PAGES = 5
+TIMEOUT_SEC = 10.0
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ class ScraperService:
                 headers = {"User-Agent": "QuotesScraper/0.1.0"}
 
                 logger.info(f"ページ {page_num} の取得を開始します: {url}")
-                response = httpx.get(url, headers=headers)
+                response = httpx.get(url, headers=headers, timeout=TIMEOUT_SEC)
 
                 # ステータスコードがエラー（4xx, 5xx）だった場合に自動で例外が走る
                 response.raise_for_status()
@@ -72,9 +73,9 @@ class ScraperService:
                     on_page(PageProgress(page_num, TOTAL_PAGES, quotes, new_count))
 
         except httpx.TimeoutException as e:
-            logger.error("通信がタイムアウトしました(10秒): %s", e)
+            logger.error("通信がタイムアウトしました(%d秒): %s", TIMEOUT_SEC, e)
             raise RuntimeError(
-                "接続がタイムアウトしました。ネットワークを確認してください。"
+                "The connection timed out. Please check your network."
             ) from e
 
         except httpx.HTTPStatusError as e:
@@ -84,9 +85,9 @@ class ScraperService:
                 e,
             )
             raise RuntimeError(
-                f"サイトへのアクセスを拒否されました (Status: {e.response.status_code})"
+                f"The site returned an error (status {e.response.status_code})."
             ) from e
 
         except httpx.HTTPError as e:
             logger.error("HTTP通信中にエラーが発生しました: %s", e)
-            raise RuntimeError(f"名言データの取得に失敗しました: {e}") from e
+            raise RuntimeError("Could not get the quotes. Please check your network.") from e

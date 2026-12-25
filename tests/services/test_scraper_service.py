@@ -57,3 +57,21 @@ def test_run_pipeline_reports_progress_per_page(monkeypatch: pytest.MonkeyPatch)
     assert [e.page for e in events] == [1, 2, 3, 4, 5]
     assert [e.new_count for e in events] == [2, 0, 0, 0, 0]
     assert events[0].quotes == quotes
+
+
+@pytest.mark.parametrize(
+    ("cause", "message"),
+    [
+        (httpx.ReadTimeout("slow"), "timed out"),
+        (httpx.ConnectError("offline"), "Could not get the quotes"),
+        (httpx.HTTPStatusError("bad", request=MagicMock(), response=MagicMock(status_code=503)), "status 503"),
+    ],
+)
+def test_run_pipeline_explains_network_errors(
+    monkeypatch: pytest.MonkeyPatch, cause: Exception, message: str
+) -> None:
+    """通信の失敗が、画面に出せる文の例外になるかテスト"""
+    monkeypatch.setattr(httpx, "get", MagicMock(side_effect=cause))
+    service = ScraperService(MagicMock(spec=BaseQuoteParser), MagicMock(spec=QuoteRepository))
+    with pytest.raises(RuntimeError, match=message):
+        service.run_pipeline()
