@@ -17,7 +17,7 @@ ctk.set_appearance_mode("Light")
 
 POLL_MS = 60
 SEARCH_POLL_MS = 250
-EMPTY_MESSAGE = "まだ名言がありません。 右上の「最新データを取得」で 集めてください。"
+EMPTY_MESSAGE = "No quotes yet. Press “Get latest quotes” to collect some."
 
 
 class QuotesApp(ctk.CTk):  # type: ignore[misc]
@@ -62,7 +62,7 @@ class QuotesApp(ctk.CTk):  # type: ignore[misc]
         if quotes or not self._all_quotes:
             message = EMPTY_MESSAGE
         else:
-            message = f"「{self._keyword}」に 一致する名言がありません。"
+            message = f"No quotes match “{self._keyword}”."
         self.stage.set_quotes(quotes, index, message)
 
     # ------------------------------------------------------------------
@@ -98,9 +98,12 @@ class QuotesApp(ctk.CTk):  # type: ignore[misc]
         self._new_total = 0
         self._first_new = None
         self._clear_search()
-        self._keyword = ""
         self.stage.set_status("")
-        self.stage.set_fetching(f"取得中 0 / {TOTAL_PAGES}")
+        self.stage.set_fetching(f"Fetching 0 / {TOTAL_PAGES}")
+        if self._keyword:
+            # 検索欄を空にしたので、絞り込みも解く（取得に失敗しても残らないように）
+            self._keyword = ""
+            self._show(self._all_quotes)
         # 通信を別スレッドで行い、画面のアニメーションを止めない
         threading.Thread(target=self._fetch_in_background, daemon=True).start()
         self.after(POLL_MS, self._watch_fetch)
@@ -136,7 +139,7 @@ class QuotesApp(ctk.CTk):  # type: ignore[misc]
         self._new_total += progress.new_count
         if self._first_new is None and fresh:
             self._first_new = fresh[0]
-        self.stage.set_fetching(f"取得中 {progress.page} / {progress.total_pages}")
+        self.stage.set_fetching(f"Fetching {progress.page} / {progress.total_pages}")
         if progress.quotes:
             self._show(self._all_quotes, self._index_of(progress.quotes[0]))
 
@@ -146,15 +149,15 @@ class QuotesApp(ctk.CTk):  # type: ignore[misc]
         if error is not None:
             status = str(error)
         elif self._new_total:
-            status = f"新しい名言を{self._new_total}件保存しました"
+            status = f"Saved {self._new_total} new quote{'' if self._new_total == 1 else 's'}"
         else:
-            status = f"新しい名言はありませんでした（{len(self._all_quotes)}件を保存済み）"
+            status = f"No new quotes ({len(self._all_quotes)} already saved)"
         self.stage.set_fetching(None)
         self.stage.set_status(status)
         if error is None:
             self._show(self._all_quotes, self._index_of(self._first_new) if self._first_new else 0)
         elif not self._all_quotes:
-            self.stage.set_quotes([], message=f"{status} もう一度「最新データを取得」を 押してください。")
+            self.stage.set_quotes([], message=f"{status} Press “Get latest quotes” to try again.")
 
     def _index_of(self, quote: Quote) -> int:
         target = _identity(quote)

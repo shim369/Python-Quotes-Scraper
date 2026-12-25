@@ -26,8 +26,9 @@ WORDS_TOTAL_SEC = 1.6  # 長い名言でも、最後の語はこの時間内に�
 LINE_HEIGHT = 1.22
 QUOTE_SIZES = (54, 48, 42, 37, 32, 28, 24, 21, 18)  # 大きい順に試す
 MAX_TICKS = 100  # 位置バーの本数の上限
-LATIN_FONTS = ("Avenir Next", "Segoe UI", "Noto Sans CJK JP", "Noto Sans", "Helvetica")
-JAPANESE_FONTS = ("Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", "Noto Sans", "Helvetica")
+FETCH_LABEL = "Get latest quotes"
+CAP_CENTER = 0.37  # 文字の中心が、ベースラインから文字サイズの何倍上にあるか
+FONTS = ("Avenir Next", "Segoe UI", "Noto Sans CJK JP", "Noto Sans", "Helvetica")
 
 
 @dataclass
@@ -71,7 +72,7 @@ class QuoteStage(tk.Canvas):
         self._from_index = 0
         self._message = ""
         self._status = ""
-        self._fetch_label = "最新データを取得"
+        self._fetch_label = FETCH_LABEL
         self._fetching = False
 
         self._now_palette = palette_for(0)
@@ -92,13 +93,12 @@ class QuoteStage(tk.Canvas):
         self._entry_scale = 0.0
 
         families = set(tkfont.families(self))
-        self._latin = next((f for f in LATIN_FONTS if f in families), "TkDefaultFont")
-        self._japanese = next((f for f in JAPANESE_FONTS if f in families), "TkDefaultFont")
+        self._family = next((f for f in FONTS if f in families), "TkDefaultFont")
         self._fonts: dict[tuple[str, int, str], tkfont.Font] = {}
 
         self.search_entry = ctk.CTkEntry(
             self,
-            placeholder_text="言葉・作者・タグで探す",
+            placeholder_text="Search words, author, tag",
             border_width=0,
             corner_radius=0,
             fg_color="#FFFFFF",
@@ -137,7 +137,7 @@ class QuoteStage(tk.Canvas):
     def set_fetching(self, label: str | None) -> None:
         """取得中のボタン表示。None で通常の表示に戻す"""
         self._fetching = label is not None
-        self._fetch_label = label or "最新データを取得"
+        self._fetch_label = label or FETCH_LABEL
         self._draw_chrome()
 
     # ------------------------------------------------------------------
@@ -247,6 +247,14 @@ class QuoteStage(tk.Canvas):
             self._fonts[key] = tkfont.Font(self, family=family, size=-key[1], weight=weight)
         return self._fonts[key]
 
+    def _centered(self, y: float, font: tkfont.Font) -> float:
+        """文字の見た目の中心を y に合わせるための座標
+
+        Tkは行の高さで中央をとるため、フォントによっては上下にずれて見える
+        """
+        ascent, descent = font.metrics("ascent"), font.metrics("descent")
+        return y - ((ascent - descent) / 2 - CAP_CENTER * abs(font.cget("size")))
+
     def _add(self, item: int, x: float, y: float, **roles: str) -> None:
         """操作部品を登録し、今の位置に合った色で塗る"""
         palette = self._palette_at(x, y)
@@ -255,16 +263,10 @@ class QuoteStage(tk.Canvas):
             self._paints.append(_Paint(item, option, x, y, role, palette is self._now_palette))
 
     def _pill(self, x0: float, y0: float, x1: float, y1: float) -> int:
-        """両端が半円のボタンの形"""
+        """両端が半円のボタンの形（多角形だと端がギザギザになるため、端の丸い太線で描く）"""
         r = (y1 - y0) / 2
-        points: list[float] = []
-        for step in range(25):
-            angle = math.pi / 2 + math.pi * step / 24
-            points += [x0 + r + r * math.cos(angle), y0 + r - r * math.sin(angle)]
-        for step in range(25):
-            angle = -math.pi / 2 + math.pi * step / 24
-            points += [x1 - r + r * math.cos(angle), y0 + r - r * math.sin(angle)]
-        return self.create_polygon(points, outline="", tags="chrome")
+        middle = (y0 + y1) / 2
+        return self.create_line(x0 + r, middle, x1 - r, middle, width=y1 - y0, capstyle="round", tags="chrome")
 
     def _draw_all(self) -> None:
         """アニメーションなしで全体を描き直す（表示直後とサイズ変更時）"""
@@ -286,8 +288,9 @@ class QuoteStage(tk.Canvas):
         left, right = 56 * s, width - 56 * s
         top, middle = 36 * s, 58 * s
 
+        font = self._font(self._family, 20 * s)
         title = self.create_text(
-            left, middle, text="Quotes Scraper", anchor="w", font=self._font(self._latin, 20 * s), tags="chrome"
+            left, self._centered(middle, font), text="Quotes Scraper", anchor="w", font=font, tags="chrome"
         )
         self._add(title, left + 60 * s, middle, fill="ink")
 
@@ -295,8 +298,9 @@ class QuoteStage(tk.Canvas):
         x0 = right - 176 * s
         center = (x0 + right) / 2
         self._add(self._pill(x0, top, right, top + 44 * s), center, middle, fill="ink")
+        font = self._font(self._family, 15 * s)
         label = self.create_text(
-            center, middle, text=self._fetch_label, font=self._font(self._japanese, 15 * s), tags="chrome"
+            center, self._centered(middle, font), text=self._fetch_label, font=font, tags="chrome"
         )
         self._add(label, center, middle, fill="ground")
         if not self._fetching:
@@ -316,12 +320,13 @@ class QuoteStage(tk.Canvas):
         y = height - 60 * s
         self._draw_arrow(right - 28 * s, y, 1)
         self._draw_arrow(right - 96 * s, y, -1)
+        font = self._font(self._family, 16 * s)
         position = self.create_text(
             right - 140 * s,
-            y,
+            self._centered(y, font),
             text=f"{self._index + 1} / {len(self._quotes)}",
             anchor="e",
-            font=self._font(self._latin, 16 * s),
+            font=font,
             tags="chrome",
         )
         self._add(position, right - 165 * s, y, fill="ink")
@@ -333,7 +338,7 @@ class QuoteStage(tk.Canvas):
             self._add(item, tick_x, y, fill="ink" if number == self._tick_of(self._index) else "dim")
 
         self._status_item = self.create_text(
-            left, y - 34 * s, anchor="w", font=self._font(self._japanese, 14 * s), tags="chrome"
+            left, y - 34 * s, anchor="w", font=self._font(self._family, 14 * s), tags="chrome"
         )
         self._add(self._status_item, left + 80 * s, y - 34 * s, fill="ink")
         self._draw_status()
@@ -343,10 +348,11 @@ class QuoteStage(tk.Canvas):
         s = self._scale()
         if self._entry_scale != s:
             self._entry_scale = s
-            self.search_entry.configure(font=ctk.CTkFont(family=self._japanese, size=round(15 * s)))
+            self.search_entry.configure(font=ctk.CTkFont(family=self._family, size=round(15 * s)))
         if not self._entry_item:
             self._entry_item = self.create_window(x, y, window=self.search_entry)
-        self.coords(self._entry_item, x, y)
+        # 土台も入力欄も白いので、入力欄ごと動かして文字を中央に合わせる
+        self.coords(self._entry_item, x, self._centered(y, self._font(self._family, 15 * s, "normal")))
         self.itemconfigure(self._entry_item, width=224 * s, height=30 * s)
 
     def _draw_arrow(self, x: float, y: float, direction: int) -> None:
@@ -406,13 +412,11 @@ class QuoteStage(tk.Canvas):
 
         quote = self._quotes[self._index] if self._quotes else None
         words = (quote.text.strip("“”\" ") if quote else self._message).split()
-        family = self._latin if quote else self._japanese
         sizes: tuple[int, ...] = QUOTE_SIZES if quote else (30,)
 
         def place(size: int) -> list[PlacedWord]:
-            measure = self._font(family, size * s).measure
-            # 日本語の案内文は、区切りの間に空白を入れない
-            return wrap_words(words, max_width, measure(" ") if quote else 0, measure)
+            measure = self._font(self._family, size * s).measure
+            return wrap_words(words, max_width, measure(" "), measure)
 
         size = largest_fitting_size(
             sizes,
@@ -428,17 +432,17 @@ class QuoteStage(tk.Canvas):
         step = min(WORD_STEP_SEC, WORDS_TOTAL_SEC / max(len(placed), 1))
         for number, word in enumerate(placed):
             self._add_word(
-                word.text, left + word.x, top + (word.line + 0.5) * line, self._font(family, size * s),
+                word.text, left + word.x, top + (word.line + 0.5) * line, self._font(self._family, size * s),
                 WORDS_START_SEC + number * step, animate,
             )
         if quote is None:
             return
         y = top + block + 42 * s
         delay = WORDS_START_SEC + len(placed) * step + 0.1
-        name_font = self._font(self._latin, 24 * s)
+        name_font = self._font(self._family, 24 * s)
         self._add_word(quote.author, left, y, name_font, delay, animate)
         tags_x = left + name_font.measure(quote.author) + 22 * s
-        tags_font = self._font(self._latin, 16 * s, "normal")
+        tags_font = self._font(self._family, 16 * s, "normal")
         self._add_word("   ".join(quote.tags), tags_x, y + 2 * s, tags_font, delay + 0.1, animate)
 
     def _add_word(self, text: str, x: float, y: float, font: tkfont.Font, delay: float, animate: bool) -> None:
