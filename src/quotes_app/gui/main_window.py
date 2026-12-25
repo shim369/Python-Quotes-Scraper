@@ -1,229 +1,166 @@
+import queue
+import threading
+import tkinter as tk
+
 import customtkinter as ctk
 
-from quotes_app.database.quote_repository import SQLiteQuoteRepository
-from quotes_app.parsers.quote_parser import QuoteParser
-from quotes_app.services.scraper_service import ScraperService
+from quotes_app.database.quote_repository import QuoteRepository
+from quotes_app.gui.quote_stage import QuoteStage
+from quotes_app.models.quote import Quote
+from quotes_app.services.quote_filter import filter_quotes
+from quotes_app.services.scraper_service import TOTAL_PAGES, PageProgress, ScraperService
 from quotes_app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 ctk.set_appearance_mode("Light")
 
+POLL_MS = 60
+SEARCH_POLL_MS = 250
+EMPTY_MESSAGE = "まだ名言がありません。 右上の「最新データを取得」で 集めてください。"
+
 
 class QuotesApp(ctk.CTk):  # type: ignore[misc]
+    """名言を1件ずつ大きく見せるメインウィンドウ"""
 
     def __init__(
         self,
         scraper_service: ScraperService,
-        repository: SQLiteQuoteRepository,
+        repository: QuoteRepository,
     ) -> None:
         super().__init__()
 
         self.scraper_service = scraper_service
         self.repository = repository
-        self.parser = QuoteParser()
 
-        self.title("Python Quote Scraper")
-        self.geometry("800x800")
+        self.title("Quotes Scraper")
+        self.geometry("1120x760")
+        self.minsize(900, 620)
 
-        # 全体の背景（クリーム / ビターブラウン）
-        self.configure(fg_color=("#F9F6EE", "#231F1D"))
+        self.stage = QuoteStage(self, on_fetch=self._on_fetch)
+        self.stage.pack(fill="both", expand=True)
 
-        # 左右分割のレイアウト設定
-        self.grid_rowconfigure(0, weight=1)
-        self.grid_columnconfigure(0, weight=0)
-        self.grid_columnconfigure(1, weight=1)
+        self._all_quotes = self.repository.find_all()
+        self._keyword = ""
+        self._events: queue.Queue[PageProgress | Exception | None] = queue.Queue()
+        self._fetching = False
+        self._new_total = 0
+        self._first_new: Quote | None = None
 
-        # ==========================================
-        # 左カラム：操作・検索パネルフレーム
-        # ==========================================
-        self.left_panel = ctk.CTkFrame(
-            master=self,
-            width=260,
-            corner_radius=10,
-            fg_color=("#D9CDBC", "#36302C"),
-        )
-        self.left_panel.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+        self.bind("<Left>", lambda e: self._on_arrow(e, -1))
+        self.bind("<Right>", lambda e: self._on_arrow(e, 1))
+        self.bind("<Escape>", lambda _e: self._clear_search())
+        for modifier in ("Control", "Command") if self.tk.call("tk", "windowingsystem") == "aqua" else ("Control",):
+            self.bind(f"<{modifier}-f>", lambda _e: self.stage.search_entry.focus_set())
+            self.bind(f"<{modifier}-r>", lambda _e: self._on_fetch())
 
-        label_title = ctk.CTkLabel(
-            master=self.left_panel,
-            text="名言データ検索・一覧",
-            font=ctk.CTkFont(size=14, weight="bold"),
-            text_color=("#4A3B32", "#F4F0EA"),
-        )
-        label_title.pack(padx=20, pady=(20, 15))
+        self._show(self._all_quotes)
+        self.stage.focus_set()
+        self.after(SEARCH_POLL_MS, self._watch_search)
 
-        # 最新データをスクレイピングするボタン
-        self.scrape_button = ctk.CTkButton(
-            master=self.left_panel,
-            text="最新データを取得",
-            command=self._on_scrape_clicked,
-            width=220,
-            height=35,
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color=("#2E7D32", "#1B5E20"),
-            hover_color=("#1B5E20", "#0D3311"),
-            text_color="#FFFFFF",
-        )
-        self.scrape_button.pack(padx=20, pady=(0, 5))
-
-        # ボタンの真下にシンプルに状態を伝えるステータスラベル
-        self.status_label = ctk.CTkLabel(
-            master=self.left_panel,
-            text="",
-            font=ctk.CTkFont(size=12, weight="bold"),
-        )
-        self.status_label.pack(padx=20, pady=(0, 10))
-
-        self.view_switch = ctk.CTkSegmentedButton(
-            master=self.left_panel,
-            values=["全件一覧", "検索結果"],
-            command=self._on_view_changed,
-            fg_color=("#C7B9A5", "#231F1D"),
-            selected_color=("#BD6B42", "#9E542F"),
-            selected_hover_color=("#A35A34", "#824323"),
-            unselected_hover_color=("#BAAB97", "#2D2724"),
-            text_color=("#4A3B32", "#F4F0EA"),
-        )
-        self.view_switch.pack(padx=20, pady=10, fill="x")
-        self.view_switch.set("全件一覧")
-
-        ctk.CTkLabel(master=self.left_panel, text="", font=("", 1)).pack(pady=5)
-
-        self.entry = ctk.CTkEntry(
-            master=self.left_panel,
-            placeholder_text="キーワードを入力...",
-            width=220,
-            fg_color=("#FFFDF9", "#231F1D"),
-            border_color=("#B5A693", "#5C5146"),
-            text_color=("#4A3B32", "#F4F0EA"),
-        )
-        self.entry.pack(padx=20, pady=10)
-
-        button = ctk.CTkButton(
-            master=self.left_panel,
-            text="検索を実行",
-            command=self._on_search_clicked,
-            width=140,
-            fg_color=("#BD6B42", "#9E542F"),
-            hover_color=("#A35A34", "#824323"),
-            text_color="#FFFFFF",
-        )
-        button.pack(padx=20, pady=10)
-
-        # ==========================================
-        # 右カラム：データ表示エリア
-        # ==========================================
-        self.display_frame = ctk.CTkScrollableFrame(
-            master=self,
-            corner_radius=10,
-            fg_color=("#D9CDBC", "#36302C"),
-        )
-        self.display_frame.grid(row=0, column=1, padx=(0, 10), pady=10, sticky="nsew")
-
-        self.content_label = ctk.CTkLabel(
-            master=self.display_frame,
-            text="",
-            justify="left",
-            anchor="nw",
-            wraplength=480,
-            font=ctk.CTkFont(size=14, weight="normal"),
-            text_color=("#4A3B32", "#F4F0EA"),
-        )
-        self.content_label.pack(padx=15, pady=15, fill="both", expand=True)
-
-        self._last_search_result = (
-            "左の検索ボタンを押すと、ここに結果が表示されます"
-        )
-
-        # 起動時にデータベースの全件をロードして表示
-        self._refresh_list_display()
-
-    def _refresh_list_display(self) -> None:
-        """データベースから最新の名言を読み込んで中段の一覧に反映する"""
-        lists = self.repository.find_all()
-
-        if not lists:
-            self._all_list_text = "まだデータベースに名言はありません"
+    def _show(self, quotes: list[Quote], index: int = 0) -> None:
+        if quotes or not self._all_quotes:
+            message = EMPTY_MESSAGE
         else:
-            self._all_list_text = f"【保存されている名言全件: {len(lists)}件】\n"
-            self._all_list_text += "-----------------------------------\n\n"
-            self._all_list_text += "".join(
-                f"• {quote.author}: {quote.text}\n\n" for quote in lists
-            ).strip()
+            message = f"「{self._keyword}」に 一致する名言がありません。"
+        self.stage.set_quotes(quotes, index, message)
 
-        if self.view_switch.get() == "全件一覧":
-            self.content_label.configure(text=self._all_list_text)
+    # ------------------------------------------------------------------
+    # 移動と検索
+    # ------------------------------------------------------------------
+    def _on_arrow(self, event: "tk.Event[tk.Misc]", amount: int) -> None:
+        # 検索欄の中では、矢印キーは文字カーソルの移動に使う
+        if not isinstance(event.widget, tk.Entry) and not self._fetching:
+            self.stage.step(amount)
 
-    def _on_scrape_clicked(self) -> None:
-        """「データ取得」ボタンがクリックされた時の処理"""
-        # ボタンを無効化して連打を防ぐ
-        self.scrape_button.configure(state="disabled")
-        self.status_label.configure(
-            text="データを取得中...", text_color="#d97706"
-        )
-        self.update_idletasks()
+    def _clear_search(self) -> None:
+        self.stage.focus_set()
+        # 空のときに delete を呼ぶと、案内文（プレースホルダー）まで消えてしまう
+        if self.stage.search_entry.get():
+            self.stage.search_entry.delete(0, "end")
 
+    def _watch_search(self) -> None:
+        """入力内容の変化を見張って絞り込む（日本語入力の確定も確実に拾うため）"""
+        keyword = self.stage.search_entry.get().strip()
+        if keyword != self._keyword and not self._fetching:
+            self._keyword = keyword
+            self.stage.set_status("")
+            self._show(filter_quotes(self._all_quotes, keyword))
+        self.after(SEARCH_POLL_MS, self._watch_search)
+
+    # ------------------------------------------------------------------
+    # 取得
+    # ------------------------------------------------------------------
+    def _on_fetch(self) -> None:
+        if self._fetching:
+            return
+        self._fetching = True
+        self._new_total = 0
+        self._first_new = None
+        self._clear_search()
+        self._keyword = ""
+        self.stage.set_status("")
+        self.stage.set_fetching(f"取得中 0 / {TOTAL_PAGES}")
+        # 通信を別スレッドで行い、画面のアニメーションを止めない
+        threading.Thread(target=self._fetch_in_background, daemon=True).start()
+        self.after(POLL_MS, self._watch_fetch)
+
+    def _fetch_in_background(self) -> None:
+        """別スレッドで動く。画面には直接触らず、結果をキューに入れるだけにする"""
         try:
-            # 一括パイプラインを実行で、通信から解析、DB保存まで自動で行われる
-            self.scraper_service.run_pipeline()
-
-            # 保存された最新のデータをDBから再読込して画面のリストを更新する
-            self._refresh_list_display()
-
-            self.status_label.configure(
-                text="データの取得と保存が完了しました！",
-                text_color="#16a34a",
-            )
-
+            self.scraper_service.run_pipeline(on_page=self._events.put)
+            self._events.put(None)
         except Exception as e:
             logger.error("スクレイピング中にエラーが発生しました: %s", e)
-            self.status_label.configure(
-                text=f"エラー: {e}", text_color="#dc2626"
-            )
+            self._events.put(e)
 
-        finally:
-            # ボタンを再有効化
-            self.scrape_button.configure(state="normal")
-
-    def _on_view_changed(self, value: str) -> None:
-        """左のセグメントボタンが切り替わった時の処理"""
-        if value == "全件一覧":
-            self.content_label.configure(text=self._all_list_text)
-        elif value == "検索結果":
-            self.content_label.configure(text=self._last_search_result)
-
-    def _on_search_clicked(self) -> None:
-        """検索ボタンが押された時の処理"""
-        try:
-            input_quote = self.entry.get().strip()
-            all_quotes = self.repository.find_all()
-
-            if not input_quote:
-                filtered_quotes = all_quotes
-                result_title = f"検索結果: 全件（{len(filtered_quotes)}件）を表示中\n"
+    def _watch_fetch(self) -> None:
+        # 色が広がりきるのを待ってから次のページを見せる
+        if not self.stage.flooding:
+            try:
+                event = self._events.get_nowait()
+            except queue.Empty:
+                pass
             else:
-                filtered_quotes = [
-                    q for q in all_quotes if input_quote.lower() in q.text.lower()
-                ]
-                result_title = f"検索結果: {len(filtered_quotes)} 件\n"
+                if not isinstance(event, PageProgress):
+                    self._finish_fetch(event)
+                    return
+                self._show_page(event)
+        self.after(POLL_MS, self._watch_fetch)
 
-            if not filtered_quotes:
-                display_text = result_title + "\n一致する名言が見つかりませんでした。"
-            else:
-                display_text = result_title + "-----------------------------------\n\n"
-                display_text += "\n\n".join(
-                    [f"• {q.text}\n  — {q.author}" for q in filtered_quotes]
-                )
+    def _show_page(self, progress: PageProgress) -> None:
+        """届いたページの最初の名言へめくる"""
+        known = set(map(_identity, self._all_quotes))
+        fresh = [q for q in progress.quotes if _identity(q) not in known]
+        self._all_quotes = self._all_quotes + fresh
+        self._new_total += progress.new_count
+        if self._first_new is None and fresh:
+            self._first_new = fresh[0]
+        self.stage.set_fetching(f"取得中 {progress.page} / {progress.total_pages}")
+        if progress.quotes:
+            self._show(self._all_quotes, self._index_of(progress.quotes[0]))
 
-            self._last_search_result = display_text
-            self.view_switch.set("検索結果")
-            self.content_label.configure(text=display_text)
+    def _finish_fetch(self, error: Exception | None) -> None:
+        self._fetching = False
+        self._all_quotes = self.repository.find_all()
+        if error is not None:
+            status = str(error)
+        elif self._new_total:
+            status = f"新しい名言を{self._new_total}件保存しました"
+        else:
+            status = f"新しい名言はありませんでした（{len(self._all_quotes)}件を保存済み）"
+        self.stage.set_fetching(None)
+        self.stage.set_status(status)
+        if error is None:
+            self._show(self._all_quotes, self._index_of(self._first_new) if self._first_new else 0)
+        elif not self._all_quotes:
+            self.stage.set_quotes([], message=f"{status} もう一度「最新データを取得」を 押してください。")
 
-        except RuntimeError as e:
-            error_text = (
-                f"エラーが発生しました\n\n{e}\n\n名言が正しいか確認してください。"
-            )
-            self._last_search_result = error_text
-            self.view_switch.set("検索結果")
-            self.content_label.configure(text=error_text)
+    def _index_of(self, quote: Quote) -> int:
+        target = _identity(quote)
+        return next((i for i, q in enumerate(self._all_quotes) if _identity(q) == target), 0)
+
+
+def _identity(quote: Quote) -> tuple[str, str]:
+    """データベースの一意制約と同じ基準で名言を見分ける"""
+    return quote.text, quote.author
