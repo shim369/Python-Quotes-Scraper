@@ -1,3 +1,4 @@
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -13,6 +14,7 @@ logger = get_logger(__name__)
 
 TOTAL_PAGES = 5
 TIMEOUT_SEC = 10.0
+PAGE_INTERVAL_SEC = 1.0  # サイトに負荷をかけないための、ページ間の待ち時間
 
 
 @dataclass(frozen=True)
@@ -48,6 +50,9 @@ class ScraperService:
         """
         try:
             for page_num in range(1, TOTAL_PAGES + 1):
+                if page_num > 1:
+                    time.sleep(PAGE_INTERVAL_SEC)
+
                 url = f"https://quotes.toscrape.com/page/{page_num}/"
                 headers = {"User-Agent": "QuotesScraper/2.0.0"}
 

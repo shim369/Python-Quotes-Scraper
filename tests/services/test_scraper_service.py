@@ -6,7 +6,15 @@ import pytest
 from quotes_app.database.quote_repository import QuoteRepository
 from quotes_app.models.quote import Quote
 from quotes_app.parsers.quote_parser import BaseQuoteParser
-from quotes_app.services.scraper_service import PageProgress, ScraperService
+from quotes_app.services.scraper_service import PAGE_INTERVAL_SEC, PageProgress, ScraperService
+
+
+@pytest.fixture(autouse=True)
+def sleep(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """テストでは実際に待たず、待った回数と秒数だけを記録する"""
+    mock = MagicMock()
+    monkeypatch.setattr("quotes_app.services.scraper_service.time.sleep", mock)
+    return mock
 
 
 def test_scraper_service_run_pipeline_success(
@@ -75,3 +83,17 @@ def test_run_pipeline_explains_network_errors(
     service = ScraperService(MagicMock(spec=BaseQuoteParser), MagicMock(spec=QuoteRepository))
     with pytest.raises(RuntimeError, match=message):
         service.run_pipeline()
+
+
+def test_run_pipeline_waits_between_pages(monkeypatch: pytest.MonkeyPatch, sleep: MagicMock) -> None:
+    """5ページの間に4回だけ待つこと（最初のページの前と、最後のページの後は待たない）"""
+    order = MagicMock()
+    order.attach_mock(sleep, "sleep")
+    monkeypatch.setattr(httpx, "get", order.get)
+    parser = MagicMock(spec=BaseQuoteParser)
+    parser.parse.return_value = []
+    ScraperService(parser, MagicMock(spec=QuoteRepository)).run_pipeline()
+
+    calls = [c for c in order.mock_calls if c[0] in ("get", "sleep")]
+    assert [c[0] for c in calls] == ["get", "sleep"] * 4 + ["get"]
+    assert all(c.args == (PAGE_INTERVAL_SEC,) for c in calls if c[0] == "sleep")
