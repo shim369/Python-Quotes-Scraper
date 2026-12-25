@@ -1,252 +1,114 @@
 # Python Quotes Scraper
 
-Python学習およびポートフォリオ作成を目的として開発した、GUIベースの名言（Quotes）スクレイピング・蓄積アプリケーションです。
+**English** | [日本語](README.ja.md)
 
-Python3エンジニア認定実践試験の学習範囲を、Webスクレイピング・GUI・データベースを利用した実践的なアプリケーション開発を通して体系的に学ぶことを目的として作成しました。
+![Main window: one quote by Marilyn Monroe in large yellow letters on deep green](docs/images/main.png)
 
----
+A desktop app that collects quotes from [Quotes to Scrape](https://quotes.toscrape.com/), a practice site for web scraping, and shows them one at a time in large type. Built with Python and CustomTkinter.
 
-## 概要
-
-[Quotes to Scrape](https://quotes.toscrape.com/) から名言データを取得し、GUI上で表示・管理するデスクトップアプリケーションです。
-
-HTTP通信、HTML解析（BeautifulSoup）、SQLiteによる永続化、ログ出力、GitHub ActionsによるCI環境を実装しています。
-
-また、CustomTkinterによるモダンなGUI、責務分離（Parser・Service・Repository）、依存性注入（DI）を採用し、保守性・拡張性を意識した設計を行いました。
-
----
-
-## 主な機能
-
-* 複数ページ（1〜5ページ）にまたがる名言データの一括自動収集
-* httpxによるHTTP通信および適切なヘッダー設定（User-Agent）
-* BeautifulSoupによるHTML解析（テキスト、作者、タグの抽出）
-* SQLite3による名言データの永続化保存・一覧表示
-* データベースの一意制約（`UNIQUE(text, author)`）と `INSERT OR IGNORE` による自動重複排除
-* loggingによる詳細なアプリ実行ログの出力（コンソール・ファイル同時出力）
-* デコレータの重ねがけによる「処理状態ログ出力」および「ミリ秒単位の実行時間計測」
-* Dependency Injection（DI / Protocolによる抽象依存）
-* RepositoryパターンによるDBアクセス層の隠蔽
-* GitHub Actionsによる自動CIパイプライン
-
----
+I built it to practise what the **Python 3 エンジニア認定実践試験** (a Japanese certification exam for Python engineers) covers, using web scraping, a GUI and a database.
 
 ## Screenshots
 
-### Main Window
+Each page that arrives turns to a new quote: the next color spreads across the window and the words appear one by one.
 
-![Python Quotes Scraper](docs/images/main.png)
+<img src="docs/images/demo.gif" width="720" alt="Fetching five pages of quotes, then moving to the next quote">
 
----
+Search narrows the quotes as you type. Long quotes shrink to fit.
 
-## 使用技術
+<img src="docs/images/search.png" width="720" alt="Searching for love shows 13 matching quotes">
 
-| 分類 | 技術 |
-| --- | --- |
-| Language | Python 3.12+ |
-| Package Management | uv |
-| GUI | CustomTkinter |
-| HTTP Client | httpx |
-| HTML Parser | BeautifulSoup4 |
-| Database | SQLite3 |
-| Testing | Pytest |
-| Linter | Ruff |
-| Type Check | Mypy |
-| CI/CD | GitHub Actions |
+## Features
 
----
+- Collects five pages of quotes (50) with one click
+- Searches quote text, authors and tags together
+- Saves quotes in SQLite and skips ones it already has
+- Fetches on a separate thread, so the animation keeps moving
+- Logs to the console and to a daily file, including how long each fetch took
 
-## ディレクトリ構成
+### Controls
+
+| Action | Result |
+|---|---|
+| Left / right arrow keys, or the round buttons | Previous / next quote |
+| Click the bar at the bottom | Jump to that quote (hover to see the author) |
+| Ctrl+F (or Cmd+F on macOS) | Go to the search box |
+| Esc | Clear the search |
+| Ctrl+R (or Cmd+R on macOS) | Get the latest quotes |
+
+## Tech stack
+
+| | Stack |
+|---|---|
+| Language | Python 3.15 |
+| GUI | CustomTkinter 6 / Tkinter Canvas |
+| HTTP client | httpx |
+| HTML parser | Beautiful Soup 4 |
+| Database | SQLite (`sqlite3`) |
+| Package manager | uv |
+| Quality | pytest / Ruff / mypy (strict) / GitHub Actions |
+
+## Getting started
+
+You need [uv](https://docs.astral.sh/uv/). It installs Python 3.15 if you do not have it.
+
+```bash
+git clone https://github.com/shim369/Python-Quotes-Scraper.git
+cd Python-Quotes-Scraper
+uv sync
+uv run quotes-app
+```
+
+Quotes are saved to `quote.db` and logs to `logs/`, both in the folder you start the app from.
+
+## Tests and checks
+
+```bash
+uv run ruff check .
+uv run mypy src tests
+uv run pytest
+```
+
+The tests mock HTTP, so they make no network calls. The window tests are skipped where there is no display, including CI.
+GitHub Actions runs all three on every push and pull request to `main`.
+
+## Project structure
 
 ```text
-src/
-└── quotes_app/
-    ├── database/
-    │   └── quote_repository.py
-    ├── gui/
-    │   └── main_window.py
-    ├── models/
-    │   └── quote.py
-    ├── parsers/
-    │   └── quote_parser.py
-    ├── services/
-    │   └── scraper_service.py
-    ├── utils/
-    │   ├── decorators.py
-    │   └── logger.py
-    └── main.py
-
-tests/
-├── database/
-│   └── test_quote_repository.py
+src/quotes_app/
+├── main.py                      # entry point; wires up the dependencies
+├── gui/
+│   ├── main_window.py           # fetching, search and keyboard control
+│   ├── quote_stage.py           # draws and animates the quotes
+│   ├── text_layout.py           # line wrapping and font size
+│   └── theme.py                 # colors and easing
 ├── models/
-│   └── test_quote.py
+│   └── quote.py                 # one quote
 ├── parsers/
-│   └── test_quote_parser.py
-└── services/
-    └── test_scraper_service.py
-
-logs/
-
+│   └── quote_parser.py          # HTML → quotes
+├── services/
+│   ├── scraper_service.py       # fetch, parse and save each page
+│   └── quote_filter.py          # keyword search
+├── database/
+│   └── quote_repository.py      # quotes in SQLite
+└── utils/                       # logging and decorators
+tests/
+docs/                            # design documents (Japanese)
 ```
 
----
+The parser and repository are passed into `ScraperService` (dependency injection through `Protocol`), which keeps the network, HTML, database and screen code separate.
 
-## 前提環境
+## What I practised
 
-* Python 3.12以上
-* uv
+- **Python:** dataclass, `Protocol`, type hints, exception handling, stacked decorators (`functools.wraps`), logging, threads and queues
+- **Design:** dependency injection, the repository pattern, separation of concerns
+- **Testing:** pytest, `unittest.mock`, in-memory SQLite
 
-uvがインストールされていない場合は以下を実行してください。
+## Ideas for later
 
-```bash
-pip install uv
-
-```
-
----
-
-## インストール
-
-```bash
-git clone <repository-url>
-cd Python-Quotes-Scraper
-
-uv sync
-
-```
-
----
-
-## 起動方法
-
-```bash
-uv run quotes-app
-
-```
-
----
-
-## 品質管理・テスト
-
-### テスト実行
-
-```bash
-uv run pytest
-
-```
-
-### Ruff (Linter & Formatter)
-
-```bash
-uv run ruff check
-
-```
-
-### Mypy (Type Check)
-
-```bash
-uv run mypy src tests
-
-```
-
----
-
-## GitHub Actions (CI)
-
-GitHub Actionsを利用したCIパイプラインを構築しています。
-
-ジョブを以下の2段階に分離し、静的解析（Lint/Type Check）に成功した場合のみテストを実行する構成としています。
-
-### 1. Lint Job
-
-* Ruff
-* Mypy
-
-### 2. Test Job
-
-* Pytest
-
-```yaml
-test:
-  needs: lint
-
-```
-
-上記により、Lintエラーが発生した場合は不要なテスト実行をスキップし、CIの実行リソースを節約します。
-
----
-
-## テスト内容
-
-### Quoteモデル
-
-* Quoteオブジェクトの正常生成テスト
-* 不正なデータ型や不足パラメータに対する動作検証
-
-### QuoteParser
-
-* HTML文字列からのテキスト・作者・タグの正確な抽出
-* 要素が欠落している不完全なHTMLに対するフォールバック処理の検証
-
-### ScraperService
-
-* パイプライン（通信・解析・保存）のループ処理の検証
-* `pytest.monkeypatch` および `unittest.mock` による HTTP 通信のモック化テスト
-
-### QuoteRepository
-
-* SQLiteへのデータ保存・全件取得
-* インメモリデータベース（`:memory:`）を活用した、実ファイルに依存しない高速かつクリーンな結合テスト
-* テーブル重複時の `INSERT OR IGNORE` による挙動の検証
-
-### 異常系
-
-* HTTPタイムアウトエラー・サーバーステータスエラー（4xx/5xx）のハンドリング
-* データベース接続エラー時のクローズ処理担保
-
----
-
-## 学習テーマ
-
-本プロジェクトでは以下の技術要素を重点的に学習・実践しました。
-
-### Python基礎
-
-* dataclassによる値オブジェクト（データモデル）設計
-* 配列操作・リスト内包表記
-* SQLite3標準ライブラリの適切な接続ハンドリング
-* クラス設計とカプセル化
-
-### 実践機能
-
-* WebスクレイピングとDOM解析の基礎
-* loggingによる柔軟なログローテーション設定
-* デコレータの高度な活用（`functools.wraps`、可変長引数 `*args`/`kwargs`）
-* デコレータの適用順序（Chainingによるアスペクト指向プログラミング）
-* 厳格な型ヒント（`Protocol`クラスを用いたダックタイピングの明示化）
-* Dependency Injection（DIによる疎結合設計）
-* Repositoryパターンによるデータアクセス層の分離
-
-### 開発プロセス
-
-* pytestによるTDD風のテストコードファースト開発
-* `unittest.mock` を用いた外部依存（ネットワーク）の排除
-* GitHub ActionsによるCIパイプライン構築
-* Ruff/Mypyによる自動コード品質ガードレールの導入
-
----
-
-## 今後の改善案
-
-* **テスト自動化の強化**: `pytest-cov` を導入し、テストカバー率を可視化する。
-* **非同期スクレイピングの導入**: `httpx.AsyncClient` を利用し、複数ページの同時並行ダウンロードによる高速化。
-* **キーワード検索・フィルタリング機能**: GUI上にタグや作者名で名言を絞り込める検索バーの実装。
-* **ページネーションGUI**: 保存された大量の名言をページ分割して快適に閲覧できるリストビューへのアップグレード。
-* **Docker対応**: 動作環境に依存せず一発起動できるマルチステージビルドの Dockerfile 作成。
-
----
+- Test coverage with pytest-cov
+- Fetching pages at the same time with `httpx.AsyncClient`
 
 ## License
 
-MIT License
+[MIT](LICENSE)
