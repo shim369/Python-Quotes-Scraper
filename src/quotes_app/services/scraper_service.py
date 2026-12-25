@@ -49,7 +49,7 @@ class ScraperService:
         try:
             for page_num in range(1, TOTAL_PAGES + 1):
                 url = f"https://quotes.toscrape.com/page/{page_num}/"
-                headers = {"User-Agent": "QuotesScraper/0.1.0"}
+                headers = {"User-Agent": "QuotesScraper/2.0.0"}
 
                 logger.info(f"ページ {page_num} の取得を開始します: {url}")
                 response = httpx.get(url, headers=headers, timeout=TIMEOUT_SEC)

@@ -60,7 +60,7 @@
 ## 3. 非機能要件
 
 ### 開発環境
-* Python 3.12
+* Python 3.15
 * uv
 * VSCode
 * GitHub / GitHub Actions (CI)
